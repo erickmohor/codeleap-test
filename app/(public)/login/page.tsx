@@ -3,12 +3,14 @@ import { useRouter } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 
+import { useUserStore } from '@/app/_stores/user-store'
 import { loginSchema, LoginSchema } from '../../_validations/login'
-import { userService } from '@/app/_services/user/userService'
+
 import { Input } from '@/app/_components/ui/input'
 import { Button } from '@/app/_components/ui/button'
 
-export default function Login() {
+export default function LoginPage() {
+  const { signIn } = useUserStore()
   const router = useRouter()
 
   const {
@@ -19,8 +21,8 @@ export default function Login() {
     resolver: zodResolver(loginSchema),
   })
 
-  const handleSignIn = async (data: LoginSchema) => {
-    await userService.signIn({ username: data.username.trim() })
+  async function handleSignIn(data: LoginSchema) {
+    await signIn({ username: data.username })
 
     router.replace('/posts')
   }
