@@ -1,16 +1,12 @@
-import { setCookie } from 'nookies'
+async function signIn({
+  username,
+}: {
+  username: string
+}): Promise<{ username: string }> {
+  // I put this logic to demonstrate how it would be done in a real scenario,
+  // Example: const { data } = await api.post('/auth/signin', { username, password })
 
-import {
-  COOKIE_CONFIG,
-  COOKIE_EXPIRY,
-  COOKIE_OPTIONS,
-} from '@/app/_config/cookies'
-
-async function signIn({ username }: { username: string }) {
-  return setCookie(null, COOKIE_CONFIG.USERNAME, username, {
-    ...COOKIE_OPTIONS,
-    maxAge: COOKIE_EXPIRY.USERNAME,
-  })
+  return { username }
 }
 
 export const userService = {
