@@ -48,9 +48,14 @@
   /* Custom colors */
   --color-gray-200: #dddddd;
   --color-gray-350: #cccccc;
+  --color-gray-370: #999999;
   --color-gray-375: #777777;
 
   --color-blue-450: #7695ec;
+
+  --color-red-450: #ff5151;
+
+  --color-green-450: #47b960;
 }
 
 :root {
