@@ -8,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/app/_components/ui/alert-dialog'
+import { Loading } from './ui/loading'
 
 interface DeleteModalProps {
   title?: string
@@ -16,6 +17,7 @@ interface DeleteModalProps {
   onOpenChange: (open: boolean) => void
   onCancel?: () => void
   onDelete?: () => void
+  isLoading?: boolean
 }
 
 export function DeleteModal({
@@ -25,6 +27,7 @@ export function DeleteModal({
   onOpenChange,
   onDelete,
   onCancel,
+  isLoading = false,
 }: DeleteModalProps) {
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
@@ -44,7 +47,7 @@ export function DeleteModal({
             onClick={onDelete}
             className="bg-red-450 h-8 cursor-pointer px-8 text-white hover:bg-red-400"
           >
-            Delete
+            {isLoading ? <Loading size="xs" color="white" /> : 'Delete'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
