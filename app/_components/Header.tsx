@@ -19,11 +19,15 @@ export default function Header() {
   }
 
   return (
-    <div className="bg-blue-450 flex h-20 items-center justify-between px-9">
+    <header className="bg-blue-450 flex h-20 items-center justify-between gap-4 px-9">
       <h1 className="text-xl font-bold text-white">CodeLeap Network</h1>
 
-      <div className="flex items-center gap-2">
-        {username && <span className="ml-4 text-white">{username}</span>}
+      <div className="flex items-center gap-1 sm:gap-2">
+        {username && (
+          <span className="w-25 truncate text-right whitespace-nowrap text-white sm:w-50">
+            {username}
+          </span>
+        )}
         <button
           className="cursor-pointer"
           onClick={handleLogOut}
@@ -32,6 +36,6 @@ export default function Header() {
           <LogOut size={20} className="hover:text-gray-350 text-white" />
         </button>
       </div>
-    </div>
+    </header>
   )
 }
