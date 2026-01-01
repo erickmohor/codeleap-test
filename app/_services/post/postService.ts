@@ -18,18 +18,26 @@ async function createPost({
   return data
 }
 
-async function getPosts(): Promise<IGetPostsResponse> {
-  const { data } = await api.get('/')
+async function getPosts({
+  limit = 10,
+  offset = 0,
+}: {
+  limit?: number
+  offset?: number
+}): Promise<IGetPostsResponse> {
+  const { data } = await api.get('/', {
+    params: {
+      limit,
+      offset,
+    },
+  })
 
   console.log('Post Service - Get Posts: ', data)
 
   return data
 }
 
-async function updatePost(
-  id: number,
-  { title, content }: IUpdatePost,
-): Promise<IPost> {
+async function updatePost({ id, title, content }: IUpdatePost): Promise<IPost> {
   const { data } = await api.patch(`/${id}/`, { title, content })
   console.log('Post Service - Update Post: ', data)
 

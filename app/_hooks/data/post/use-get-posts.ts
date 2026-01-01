@@ -1,16 +1,32 @@
-import { useQuery } from '@tanstack/react-query'
+import { useInfiniteQuery } from '@tanstack/react-query'
 
 import { postService } from '@/app/_services/post/postService'
 
-export function useGetPosts() {
-  return useQuery({
+interface useGetPostsProps {
+  limit?: number
+  offset?: number
+}
+
+export function useGetPosts({ limit = 10, offset = 0 }: useGetPostsProps = {}) {
+  return useInfiniteQuery({
     queryKey: ['posts'],
-    queryFn: async () => {
-      const { results } = await postService.getPosts()
+    queryFn: async ({ pageParam = offset }) => {
+      const { results, next } = await postService.getPosts({
+        offset: pageParam,
+        limit,
+      })
 
-      console.log('Fetched Posts: ', results)
+      let nextPage = null
+      if (next) {
+        const url = new URL(next)
+        nextPage = Number(url.searchParams.get('offset'))
+      }
 
-      return { posts: results }
+      return { posts: results, nextPage }
     },
+    getNextPageParam: (lastPage) => {
+      return lastPage.nextPage
+    },
+    initialPageParam: offset,
   })
 }
