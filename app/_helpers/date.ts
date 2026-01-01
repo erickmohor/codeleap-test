@@ -1,10 +1,4 @@
-import {
-  addHours,
-  format,
-  formatDistanceToNow,
-  isToday,
-  isValid,
-} from 'date-fns'
+import { format, formatDistanceToNow, isToday, isValid } from 'date-fns'
 import { enUS } from 'date-fns/locale'
 
 export function formatPostDate(date: Date | string) {
