@@ -6,6 +6,7 @@ import { Textarea } from './ui/textarea'
 import { Button } from '@/app/_components/Button'
 import { Input } from '@/app/_components/ui/input'
 import { createPostSchema, CreatePostSchema } from '../_validations/post'
+import { useCreatePost } from '../_hooks/data/post/use-create-post'
 
 export default function NewPost() {
   const {
@@ -16,15 +17,12 @@ export default function NewPost() {
     resolver: zodResolver(createPostSchema),
   })
 
-  const isPending = false // temporary
-  async function createPost(formData: CreatePostSchema) {
-    console.log('Creating post: ', formData)
-  }
+  const { mutate: createPost, isPending } = useCreatePost()
 
   return (
     <div className="flex items-center justify-between px-6">
       <form
-        onSubmit={handleSubmit(createPost)}
+        onSubmit={handleSubmit((data) => createPost(data))}
         className="border-gray-370 flex w-full flex-col gap-6 rounded-2xl border bg-white p-6"
       >
         <h1 className="text-lg font-bold text-black sm:text-xl">
@@ -50,6 +48,7 @@ export default function NewPost() {
 
         <div className="flex justify-end">
           <Button
+            type="submit"
             label="Create"
             disabled={!isValid || isPending}
             isLoading={isPending}
