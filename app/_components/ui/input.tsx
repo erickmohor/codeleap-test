@@ -14,7 +14,7 @@ export function Input({
   ...props
 }: InputProps) {
   return (
-    <>
+    <div>
       {label && (
         <label className="mb-2 block text-sm font-normal text-black sm:text-base">
           {label}
@@ -31,6 +31,6 @@ export function Input({
       {errorMessage && (
         <p className="mt-1 text-sm text-red-500">{errorMessage}</p>
       )}
-    </>
+    </div>
   )
 }
