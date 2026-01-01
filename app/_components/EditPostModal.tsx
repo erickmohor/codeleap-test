@@ -1,17 +1,19 @@
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { twMerge } from 'tailwind-merge'
 
 import { Input } from './ui/input'
+import { Loading } from './ui/loading'
 import { IPost } from '../_@types/post'
 import { Textarea } from './ui/textarea'
+import { useUpdatePost } from '../_hooks/data/post/use-update-post'
 import { createPostSchema, CreatePostSchema } from '../_validations/post'
 import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
-  AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -46,9 +48,11 @@ export function EditPostModal({
     }
   }, [data, setValue])
 
-  async function handleUpdatePost(formData: CreatePostSchema) {
-    console.log('Updated data: ', formData)
-  }
+  const { mutate: updatePost, isPending } = useUpdatePost({
+    onSuccess: () => {
+      onOpenChange(false)
+    },
+  })
 
   return (
     <AlertDialog open={isOpen} onOpenChange={onOpenChange}>
@@ -57,7 +61,7 @@ export function EditPostModal({
           <AlertDialogTitle className="mb-2">
             Edit item - {data?.title}
           </AlertDialogTitle>
-          <AlertDialogDescription className="space-y-6">
+          <div className="space-y-6">
             <Input
               type="text"
               label="Title"
@@ -74,7 +78,7 @@ export function EditPostModal({
               errorMessage={errors.content?.message}
               {...register('content')}
             />
-          </AlertDialogDescription>
+          </div>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel
@@ -84,11 +88,18 @@ export function EditPostModal({
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
-            onClick={handleSubmit(handleUpdatePost)}
-            className="bg-green-450 h-8 cursor-pointer px-8 text-white hover:bg-green-400"
-            disabled={!isValid}
+            onClick={handleSubmit(
+              (formData) =>
+                data?.id && updatePost({ id: data.id, data: formData }),
+            )}
+            className={twMerge(
+              'bg-green-450 h-8 cursor-pointer px-8 text-white hover:bg-green-400',
+              (!isValid || isPending) &&
+                'bg-gray-350 hover:bg-gray-350 cursor-not-allowed',
+            )}
+            disabled={!isValid || isPending}
           >
-            Salvar
+            {isPending ? <Loading size="xs" color="white" /> : 'Salvar'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
