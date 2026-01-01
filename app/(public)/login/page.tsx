@@ -7,7 +7,7 @@ import { useUserStore } from '@/app/_stores/user-store'
 import { loginSchema, LoginSchema } from '../../_validations/login'
 
 import { Input } from '@/app/_components/ui/input'
-import { Button } from '@/app/_components/ui/button'
+import { Button } from '@/app/_components/Button'
 
 export default function LoginPage() {
   const { signIn } = useUserStore()
