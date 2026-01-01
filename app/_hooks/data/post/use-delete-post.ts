@@ -13,8 +13,9 @@ export function useDeletePost() {
       queryClient.invalidateQueries({ queryKey: ['posts'] })
       toast.success('Post deleted successfully!')
     },
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     onError: (error) => {
-      console.error('Error deleting post:', error)
+      // console.error('Error deleting post:', error)
       toast.error('Failed to delete post. Please try again.')
     },
   })
