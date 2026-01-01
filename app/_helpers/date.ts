@@ -14,17 +14,15 @@ export function formatPostDate(date: Date | string) {
     return 'Invalid date'
   }
 
-  const addHoursToDate = addHours(parsedDate, 3)
-
-  if (isToday(addHoursToDate)) {
-    const timeAgo = formatDistanceToNow(addHoursToDate, {
+  if (isToday(parsedDate)) {
+    const timeAgo = formatDistanceToNow(parsedDate, {
       addSuffix: true,
       locale: enUS,
     })
     return timeAgo
   } else {
-    const formattedDate = format(addHoursToDate, 'MMM dd, yyyy')
-    const formattedTime = format(addHoursToDate, 'hh:mm a')
+    const formattedDate = format(parsedDate, 'MMM dd, yyyy')
+    const formattedTime = format(parsedDate, 'hh:mm a')
     return `${formattedDate} • ${formattedTime}`
   }
 }
