@@ -1,36 +1,15 @@
 'use client'
 import { useState } from 'react'
-import { IPost } from '../_@types/post'
+
+import { useUserStore } from '../_stores/user-store'
+import { useGetPosts } from '../_hooks/data/post/use-get-posts'
+
 import { Post } from './Post'
+import { IPost } from '../_@types/post'
+import SkeletonPosts from './SkeletonPosts'
 import { DeleteModal } from './DeleteModal'
 import { EditPostModal } from './EditPostModal'
-
-const posts = [
-  {
-    id: 1,
-    title: 'My First Post at CodeLeap Network!',
-    username: 'Victor',
-    content: `Curabitur suscipit suscipit tellus. Phasellus consectetuer vestibulum elit. Pellentesque habitant morbi tristique senectus et netus et malesuada fames ac turpis egestas. Maecenas egestas arcu quis ligula mattis placerat. Duis vel nibh at velit scelerisque suscipit.
-
-Duis lobortis massa imperdiet quam. Aenean posuere, tortor sed cursus feugiat, nunc augue blandit nunc, eu sollicitudin urna dolor sagittis lacus. Fusce a quam. Nullam vel sem. Nullam cursus lacinia erat.`,
-    created_datetime: '2023-10-01T10:00:00Z',
-  },
-  {
-    id: 2,
-    title: 'My Second Post at CodeLeap Network!',
-    username: 'Alice',
-    content: 'Excited to join this community!',
-    created_datetime: '2023-10-02T12:30:00Z',
-  },
-  {
-    id: 3,
-    username: 'Bob',
-    title:
-      'My Second Post at CodeLeap Network! My Second Post at CodeLeap Network!',
-    content: 'Looking forward to connecting with you all.',
-    created_datetime: '2023-10-03T15:45:00Z',
-  },
-]
+import { useDeletePost } from '../_hooks/data/post/use-delete-post'
 
 interface SelectedPostProps extends IPost {
   action: 'delete' | 'edit'
@@ -41,29 +20,46 @@ export default function Posts() {
     null,
   )
 
+  const { username: loggedInUsername } = useUserStore()
+
+  const { data, isLoading } = useGetPosts()
+  const { mutate: deletePost, isPending } = useDeletePost()
+
+  if (isLoading) {
+    return <SkeletonPosts />
+  }
+
   return (
     <main className="flex flex-col gap-6 px-6 pb-10">
-      {posts.map((post) => (
-        <Post
-          key={post.id}
-          id={post.id}
-          username={post.username}
-          title={post.title}
-          content={post.content}
-          created_datetime={post.created_datetime}
-          onDelete={(action, data) => setSelectedPost({ action, ...data })}
-          onEdit={(action, data) => setSelectedPost({ action, ...data })}
-        />
-      ))}
+      {data?.posts &&
+        data.posts.length > 0 &&
+        data.posts.map((post) => (
+          <Post
+            key={post.id}
+            id={post.id}
+            username={post.username}
+            title={post.title}
+            content={post.content}
+            created_datetime={post.created_datetime}
+            loggedInUsername={loggedInUsername}
+            onDelete={(action, data) => setSelectedPost({ action, ...data })}
+            onEdit={(action, data) => setSelectedPost({ action, ...data })}
+            isActionLoading={isPending}
+          />
+        ))}
+
+      {data?.posts.length === 0 && (
+        <p className="text-center text-gray-500">No posts available.</p>
+      )}
 
       <DeleteModal
+        title="Are you sure you want to delete this item?"
         isOpen={
           selectedPost?.id && selectedPost?.action === 'delete' ? true : false
         }
-        onCancel={() => setSelectedPost(null)}
-        onDelete={() => console.log('delete id: ', selectedPost?.id)}
         onOpenChange={() => setSelectedPost(null)}
-        title="Are you sure you want to delete this item?"
+        onCancel={() => setSelectedPost(null)}
+        onDelete={() => selectedPost?.id && deletePost(selectedPost.id)}
       />
 
       <EditPostModal
