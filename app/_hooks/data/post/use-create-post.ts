@@ -5,7 +5,12 @@ import { useUserStore } from '@/app/_stores/user-store'
 import { CreatePostSchema } from '@/app/_validations/post'
 import { postService } from '@/app/_services/post/postService'
 
-export function useCreatePost() {
+interface UseCreatePostProps {
+  onSuccess?: () => void
+  onError?: (error: unknown) => void
+}
+
+export function useCreatePost({ onSuccess, onError }: UseCreatePostProps) {
   const { username } = useUserStore()
   const queryClient = useQueryClient()
 
@@ -25,10 +30,14 @@ export function useCreatePost() {
       return post
     },
     onSuccess: () => {
+      if (onSuccess) onSuccess()
+
       queryClient.invalidateQueries({ queryKey: ['posts'] })
+      toast.success('Post created successfully!')
     },
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+
     onError: (error) => {
+      if (onError) onError(error)
       // console.error('Error creating post:', error)
       toast.error('Failed to create post. Please try again.')
     },

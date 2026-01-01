@@ -11,6 +11,7 @@ export function useDeletePost() {
     mutationFn: async (id: number) => await postService.deletePost(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['posts'] })
+      toast.success('Post deleted successfully!')
     },
     onError: (error) => {
       console.error('Error deleting post:', error)
