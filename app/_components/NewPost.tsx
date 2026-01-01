@@ -1,0 +1,62 @@
+'use client'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+
+import { Textarea } from './ui/textarea'
+import { Button } from '@/app/_components/Button'
+import { Input } from '@/app/_components/ui/input'
+import { createPostSchema, CreatePostSchema } from '../_validations/post'
+
+export default function NewPost() {
+  const {
+    register,
+    formState: { errors, isValid },
+    handleSubmit,
+  } = useForm<CreatePostSchema>({
+    resolver: zodResolver(createPostSchema),
+  })
+
+  const isPending = false // temporary
+  async function createPost(formData: CreatePostSchema) {
+    console.log('Creating post: ', formData)
+  }
+
+  return (
+    <div className="flex items-center justify-between px-6">
+      <form
+        onSubmit={handleSubmit(createPost)}
+        className="border-gray-370 flex w-full flex-col gap-6 rounded-2xl border bg-white p-6"
+      >
+        <h1 className="text-lg font-bold text-black sm:text-xl">
+          What’s on your mind?
+        </h1>
+
+        <Input
+          type="text"
+          label="Title"
+          placeholder="Hello world"
+          required
+          errorMessage={errors.title?.message}
+          {...register('title')}
+        />
+
+        <Textarea
+          label="Content"
+          placeholder="Content here"
+          required
+          errorMessage={errors.content?.message}
+          {...register('content')}
+        />
+
+        <div className="flex justify-end">
+          <Button
+            label="Create"
+            disabled={!isValid || isPending}
+            isLoading={isPending}
+            customClassName="w-[115px]"
+          />
+        </div>
+      </form>
+    </div>
+  )
+}
