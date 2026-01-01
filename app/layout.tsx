@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { Roboto } from 'next/font/google'
 import './globals.css'
 import Providers from './_providers/providers'
+import { Toaster } from './_components/ui/sonner'
 
 const roboto = Roboto({
   variable: '--font-roboto',
@@ -24,7 +25,7 @@ export default function RootLayout({
       <body className={`${roboto.className} antialiased`}>
         <Providers>{children}</Providers>
 
-        {/* <Toaster /> */}
+        <Toaster />
       </body>
     </html>
   )
