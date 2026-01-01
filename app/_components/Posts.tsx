@@ -1,16 +1,17 @@
 'use client'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import InfiniteScroll from 'react-infinite-scroll-component'
 
 import { useUserStore } from '../_stores/user-store'
+import { usePostStore } from '../_stores/post-store'
 import { useGetPosts } from '../_hooks/data/post/use-get-posts'
+import { useDeletePost } from '../_hooks/data/post/use-delete-post'
 
 import { Post } from './Post'
 import { IPost } from '../_@types/post'
 import SkeletonPosts from './SkeletonPosts'
 import { DeleteModal } from './DeleteModal'
 import { EditPostModal } from './EditPostModal'
-import { useDeletePost } from '../_hooks/data/post/use-delete-post'
 
 interface SelectedPostProps extends IPost {
   action: 'delete' | 'edit'
@@ -20,8 +21,10 @@ export default function Posts() {
   const [selectedPost, setSelectedPost] = useState<SelectedPostProps | null>(
     null,
   )
+  const [showOnlyFavorites, setShowOnlyFavorites] = useState(false)
 
   const { username: loggedInUsername } = useUserStore()
+  const { favorites } = usePostStore()
 
   const {
     data,
@@ -31,7 +34,18 @@ export default function Posts() {
     isFetchingNextPage,
   } = useGetPosts({})
 
-  const posts = data?.pages.flatMap((page) => page.posts) ?? []
+  const posts = useMemo(
+    () => data?.pages.flatMap((page) => page.posts) ?? [],
+    [data],
+  )
+
+  const filteredPosts = useMemo(
+    () =>
+      showOnlyFavorites
+        ? posts.filter((post) => favorites.includes(post.id))
+        : posts,
+    [showOnlyFavorites, posts, favorites],
+  )
 
   const { mutate: deletePost, isPending: isDeleting } = useDeletePost()
 
@@ -45,15 +59,42 @@ export default function Posts() {
 
   return (
     <main className="flex flex-col gap-6 px-6 pb-10">
-      {posts.length === 0 && (
+      <div className="mb-4 flex gap-2 text-sm font-medium transition-all duration-1500">
+        <button
+          onClick={() => setShowOnlyFavorites(false)}
+          className={`cursor-pointer rounded-full px-6 py-2 ${
+            !showOnlyFavorites
+              ? 'border-2 border-gray-300 bg-gray-200 text-gray-700 shadow-md'
+              : 'text-gray-370 border-2 border-gray-100 bg-gray-100 hover:bg-gray-200'
+          }`}
+        >
+          All
+        </button>
+        <button
+          onClick={() => setShowOnlyFavorites(true)}
+          className={`cursor-pointer rounded-full px-6 py-2 ${
+            showOnlyFavorites
+              ? 'border-2 border-gray-300 bg-gray-200 text-gray-700 shadow-md'
+              : 'text-gray-370 border-2 border-gray-100 bg-gray-100 hover:bg-gray-200'
+          }`}
+        >
+          Favorites
+        </button>
+      </div>
+
+      {showOnlyFavorites && filteredPosts.length === 0 && !isLoading && (
+        <p className="text-center text-gray-500">No favorites found.</p>
+      )}
+
+      {!showOnlyFavorites && posts.length === 0 && (
         <p className="text-center text-gray-500">No posts available.</p>
       )}
 
       <InfiniteScroll
-        dataLength={posts.length}
+        dataLength={filteredPosts.length}
         next={fetchNextPage}
-        hasMore={!!hasNextPage}
-        loader={<SkeletonPosts />}
+        hasMore={!showOnlyFavorites && !!hasNextPage}
+        loader={!showOnlyFavorites ? <SkeletonPosts /> : null}
         scrollThreshold={0.95}
         style={{
           overflow: 'visible',
@@ -62,7 +103,7 @@ export default function Posts() {
           flexDirection: 'column',
         }}
       >
-        {posts.map((post) => (
+        {filteredPosts.map((post) => (
           <Post
             key={post.id}
             id={post.id}
