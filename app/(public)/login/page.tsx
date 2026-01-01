@@ -49,7 +49,7 @@ export default function LoginPage() {
         </div>
 
         <div className="flex justify-end">
-          <Button label="ENTER" disabled={!isValid} />
+          <Button type="submit" label="ENTER" disabled={!isValid} />
         </div>
       </form>
     </div>
