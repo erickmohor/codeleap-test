@@ -1,15 +1,15 @@
-import { SquarePen, Trash2 } from 'lucide-react'
+import { Heart, SquarePen, Trash2 } from 'lucide-react'
 
 import { formatPostDate } from '../_helpers/date'
 
-import { Loading } from './ui/loading'
 import { IPost } from '../_@types/post'
+import { usePostStore } from '../_stores/post-store'
+import { twMerge } from 'tailwind-merge'
 
 interface PostProps extends IPost {
   loggedInUsername: string | null
   onDelete?: (action: 'delete', data: IPost) => void
   onEdit?: (action: 'edit', data: IPost) => void
-  isActionLoading?: boolean
 }
 
 export function Post({
@@ -21,15 +21,26 @@ export function Post({
   loggedInUsername,
   onDelete,
   onEdit,
-  isActionLoading = false,
 }: PostProps) {
+  const { isFavorite, toggleFavorite } = usePostStore()
+
   return (
     <div key={id} className="border-gray-370 rounded-xl border">
       <div className="bg-blue-450 flex items-center justify-between rounded-t-xl p-3 sm:p-6">
         <h2 className="text-base font-bold text-white sm:text-xl">{title}</h2>
 
-        {!isActionLoading && loggedInUsername === username && (
+        {loggedInUsername === username && (
           <div className="flex gap-6">
+            <button onClick={() => toggleFavorite(id)}>
+              <Heart
+                size={20}
+                className={twMerge(
+                  'hover:fill-red-450 hover:text-red-450 cursor-pointer text-white',
+                  isFavorite(id) && 'fill-red-450 text-red-450',
+                )}
+              />
+            </button>
+
             <button
               onClick={() =>
                 onDelete &&
@@ -67,8 +78,6 @@ export function Post({
             </button>
           </div>
         )}
-
-        {isActionLoading && <Loading size="xs" color="white" />}
       </div>
 
       <div className="flex flex-col gap-4 p-6">
