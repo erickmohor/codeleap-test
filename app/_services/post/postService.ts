@@ -1,5 +1,10 @@
 import { api } from '@/app/_lib/api'
-import { ICreatePost, IPost, IUpdatePost } from '@/app/_@types/post'
+import {
+  ICreatePost,
+  IGetPostsResponse,
+  IPost,
+  IUpdatePost,
+} from '@/app/_@types/post'
 
 async function createPost({
   username,
@@ -13,7 +18,7 @@ async function createPost({
   return data
 }
 
-async function getPosts(): Promise<IPost[]> {
+async function getPosts(): Promise<IGetPostsResponse> {
   const { data } = await api.get('/')
 
   console.log('Post Service - Get Posts: ', data)
