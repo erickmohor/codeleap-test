@@ -13,11 +13,16 @@ export default function NewPost() {
     register,
     formState: { errors, isValid },
     handleSubmit,
+    reset,
   } = useForm<CreatePostSchema>({
     resolver: zodResolver(createPostSchema),
   })
 
-  const { mutate: createPost, isPending } = useCreatePost()
+  const { mutate: createPost, isPending } = useCreatePost({
+    onSuccess: () => {
+      reset()
+    },
+  })
 
   return (
     <div className="flex items-center justify-between px-6">
