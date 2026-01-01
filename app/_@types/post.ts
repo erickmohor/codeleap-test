@@ -13,13 +13,17 @@ export interface ICreatePost {
 }
 
 export interface IUpdatePost {
+  id: number
   title: string
   content: string
 }
 
 export interface IGetPostsResponse {
   count: number
-  next: null
+  /**
+   * Example: process.env.NEXT_PUBLIC_API_URL/?limit=10&offset=10",
+   */
+  next: string | null
   previous: null
   results: IPost[]
 }
