@@ -1,10 +1,10 @@
 import { Heart, SquarePen, Trash2 } from 'lucide-react'
+import { twMerge } from 'tailwind-merge'
 
 import { formatPostDate } from '../_helpers/date'
 
 import { IPost } from '../_@types/post'
 import { usePostStore } from '../_stores/post-store'
-import { twMerge } from 'tailwind-merge'
 
 interface PostProps extends IPost {
   loggedInUsername: string | null
@@ -43,24 +43,6 @@ export function Post({
 
             <button
               onClick={() =>
-                onDelete &&
-                onDelete('delete', {
-                  id,
-                  username,
-                  title,
-                  content,
-                  created_datetime,
-                })
-              }
-            >
-              <Trash2
-                size={20}
-                className="cursor-pointer text-white hover:text-red-300"
-              />
-            </button>
-
-            <button
-              onClick={() =>
                 onEdit &&
                 onEdit('edit', {
                   id,
@@ -74,6 +56,24 @@ export function Post({
               <SquarePen
                 size={20}
                 className="hover:text-gray-350 cursor-pointer text-white"
+              />
+            </button>
+
+            <button
+              onClick={() =>
+                onDelete &&
+                onDelete('delete', {
+                  id,
+                  username,
+                  title,
+                  content,
+                  created_datetime,
+                })
+              }
+            >
+              <Trash2
+                size={20}
+                className="cursor-pointer text-white hover:text-red-300"
               />
             </button>
           </div>
